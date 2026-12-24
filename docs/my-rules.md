@@ -30,6 +30,11 @@ AI에게 "배달은 식비에서 빼서 따로 봐줘"라고 말하면 규칙으
 
 ## 연결
 
-`MCP_INITIAL_TOKEN`, `MCP_LINKED_USER_ID`를 넣고 `MCP_ENABLED=true`로 실행합니다. 규칙을 바꾸게 하려면 `MCP_ALLOW_RULE_WRITES=true`도 넣습니다. 기본은 읽기 전용입니다.
-주소는 `https://<서버>/mcp`, 인증은 `Authorization: Bearer <토큰>`입니다. 토큰이 드러나지 않게 HTTPS로만 엽니다.
-연결한 AI 서비스에는 거래 제목과 금액이 전달됩니다. 알림 원문은 보내지 않습니다.
+내 기기용 주소의 `/connect` 화면([가져오기 화면](statement-import.md)과 같은 곳, Tailscale 필요)에서 토큰을 만들어 AI 서비스에 넣습니다.
+
+- 주소는 `https://<서버>/mcp`, 인증은 요청 헤더 `Authorization: Bearer <토큰>`입니다.
+- 토큰은 만들 때 한 번만 보이고 서버에는 해시만 남습니다. 새로 만들거나 연결을 끊으면 앞 토큰은 바로 못 씁니다.
+- "AI가 내 규칙을 바꿀 수 있게 하기"를 끄면 읽기만 됩니다. 토큰은 그대로 둡니다.
+- 연결한 AI 서비스에는 거래의 날짜, 제목, 금액, 분류가 전달됩니다. 알림 원문과 올린 파일은 보내지 않습니다.
+
+화면 없이 설정값으로 연결할 수도 있습니다: `MCP_INITIAL_TOKEN`(32자 이상), `MCP_LINKED_USER_ID`, `MCP_ENABLED=true`, 규칙을 바꾸게 하려면 `MCP_ALLOW_RULE_WRITES=true`.

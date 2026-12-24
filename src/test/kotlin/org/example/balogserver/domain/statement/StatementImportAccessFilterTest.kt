@@ -28,6 +28,9 @@ class StatementImportAccessFilterTest {
         assertThat(call(port = 8796)).isEqualTo(false)
         assertThat(call(port = 8796, path = "/%69mport")).isEqualTo(false)
         assertThat(call(port = 0, configured = 0)).isEqualTo(false)
+        assertThat(call(path = "/connect/status")).isEqualTo(true)
+        assertThat(call(port = 8796, path = "/connect/status")).isEqualTo(false)
+        assertThat(call(path = "/mcp")).isEqualTo(404)
         assertThat(call(path = "/transactions/recent")).isEqualTo(404)
         assertThat(call(path = "/important")).isEqualTo(404)
     }
@@ -40,6 +43,7 @@ class StatementImportAccessFilterTest {
         assertThat(call(headers = mapOf("Host" to host, "Origin" to "https://evil.example"))).isEqualTo(403)
         assertThat(call(headers = mapOf("Host" to host, "Origin" to "null"))).isEqualTo(403)
         assertThat(call(method = "POST", path = "/import/save", headers = mapOf("Host" to host))).isEqualTo(403)
+        assertThat(call(method = "POST", path = "/connect/token", headers = mapOf("Host" to host))).isEqualTo(403)
         assertThat(call(method = "OPTIONS", path = "/import/save", headers = mapOf("Host" to host, "Origin" to "https://evil.example"))).isEqualTo(403)
         assertThat(call(method = "POST", path = "/import/save", headers = mapOf("Host" to host, "Origin" to "http://$host", client))).isEqualTo(true)
     }

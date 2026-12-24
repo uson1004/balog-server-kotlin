@@ -63,7 +63,7 @@ class SecurityConfig(
             if (environment.acceptsProfiles(Profiles.of("local"))) {
                 it.requestMatchers(HttpMethod.GET, "/auth/local/login").permitAll()
             }
-            // 가져오기 화면: 따로 연 포트로 온 요청에만 붙는 표시로 연다(StatementImportAccessFilter).
+            // 가져오기와 AI 연결 화면: 따로 연 포트로 온 요청에만 붙는 표시로 연다(StatementImportAccessFilter).
             it.requestMatchers(RequestMatcher { request -> request.getAttribute(StatementImportAccessFilter.ALLOWED) == true }).permitAll()
             it.requestMatchers("/budgets/**").authenticated()
             it.anyRequest().authenticated()

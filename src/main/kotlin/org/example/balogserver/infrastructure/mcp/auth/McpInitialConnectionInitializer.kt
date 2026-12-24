@@ -37,7 +37,7 @@ class McpInitialConnectionInitializer(
                 scopes,
             )
         }
-        connection.syncInitialConnection(consumerId!!, linkedUserId, properties.enabled, McpTokenHasher.hash(token), scopes)
+        connection.sync(consumerId!!, linkedUserId, properties.enabled, McpTokenHasher.hash(token), scopes)
         agentConnectionRepository.save(connection)
     }
 

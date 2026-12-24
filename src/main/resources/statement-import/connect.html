@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 연결 · 내돈내룰</title>
+<link rel="stylesheet" href="/import/style.css">
+</head>
+<body>
+<main>
+  <nav aria-label="화면"><a href="/import">거래 가져오기</a><a href="/connect" aria-current="page">AI 연결</a></nav>
+  <header>
+    <h1>AI 연결</h1>
+    <p>Claude에게 "이번 달 얼마 썼어?"라고 물어볼 수 있게 이어요. 물어볼 때마다 관련 거래의 날짜, 가맹점, 금액이 Claude로 전달돼요.</p>
+  </header>
+
+  <section>
+    <h2 id="state">확인하고 있어요…</h2>
+    <p id="message" class="message" role="status" hidden></p>
+    <label class="check"><input id="rule-writes" type="checkbox" checked disabled>
+      <span>AI가 내 규칙을 바꿀 수 있게 하기<small>"배달은 따로 묶어 줘" 같은 규칙을 저장하고 지워요. 원래 거래는 바뀌지 않아요. 끄면 보기만 해요.</small></span></label>
+    <button id="issue" type="button" disabled>연결 토큰 만들기</button>
+    <button id="disconnect" type="button" class="plain" hidden>연결 끊기</button>
+  </section>
+
+  <section id="token-box" hidden>
+    <h2>Claude에 붙여 넣을 값</h2>
+    <p class="message">토큰은 지금만 보여요. 이 화면을 닫기 전에 옮겨 주세요. 비밀번호처럼 다루고 채팅에 붙여 넣지 마세요.</p>
+    <div class="copy"><label for="url">주소(URL)</label><div class="row"><input id="url" type="text" readonly><button type="button" class="plain" data-copy="url">복사</button></div></div>
+    <div class="copy"><label for="header-name">요청 헤더 이름</label><div class="row"><input id="header-name" type="text" readonly value="Authorization"><button type="button" class="plain" data-copy="header-name">복사</button></div></div>
+    <div class="copy"><label for="header-value">요청 헤더 값(Bearer까지 전부)</label><div class="row"><input id="header-value" type="text" readonly autocomplete="off"><button type="button" class="plain" data-copy="header-value">복사</button></div></div>
+  </section>
+</main>
+<script src="/connect/app.js"></script>
+</body>
+</html>
