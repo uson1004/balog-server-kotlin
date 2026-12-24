@@ -2,6 +2,7 @@ package org.example.balogserver.global.config
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.servlet.DispatcherType
+import org.example.balogserver.domain.statement.presentation.StatementImportAccessFilter
 import org.example.balogserver.global.error.GlobalExceptionFilter
 import org.example.balogserver.global.error.ErrorResponse
 import org.example.balogserver.global.error.exception.ErrorCode
@@ -18,6 +19,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+import org.springframework.security.web.util.matcher.RequestMatcher
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
@@ -61,6 +63,8 @@ class SecurityConfig(
             if (environment.acceptsProfiles(Profiles.of("local"))) {
                 it.requestMatchers(HttpMethod.GET, "/auth/local/login").permitAll()
             }
+            // 가져오기 화면: 따로 연 포트로 온 요청에만 붙는 표시로 연다(StatementImportAccessFilter).
+            it.requestMatchers(RequestMatcher { request -> request.getAttribute(StatementImportAccessFilter.ALLOWED) == true }).permitAll()
             it.requestMatchers("/budgets/**").authenticated()
             it.anyRequest().authenticated()
         }

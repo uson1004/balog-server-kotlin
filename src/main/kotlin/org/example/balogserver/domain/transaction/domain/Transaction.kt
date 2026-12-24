@@ -84,8 +84,12 @@ class Transaction protected constructor() : BaseEntity() {
     @field:Column(name = "transaction_date", nullable = false)
     final lateinit var transactionDate: LocalDate
         private set
+    /** 카드사·은행 파일에서 온 거래면 그 가져오기 기록의 번호 */
+    @field:Column(name = "statement_import_id")
+    final var statementImportId: Long? = null
+        private set
 
-    constructor(user: User, pushNotification: PushNotification?, category: Category, type: TransactionType, amount: Long?, description: String?, source: TransactionSource, rawNotificationText: String?, idempotencyKey: String?, parserVersion: String?, sourceNotificationId: String?, collectedAt: Instant?, categorySource: CategorySource, transactionDate: LocalDate) : this() {
+    constructor(user: User, pushNotification: PushNotification?, category: Category, type: TransactionType, amount: Long?, description: String?, source: TransactionSource, rawNotificationText: String?, idempotencyKey: String?, parserVersion: String?, sourceNotificationId: String?, collectedAt: Instant?, categorySource: CategorySource, transactionDate: LocalDate, statementImportId: Long? = null) : this() {
         this.user = user
         this.pushNotification = pushNotification
         this.category = category
@@ -100,6 +104,7 @@ class Transaction protected constructor() : BaseEntity() {
         this.collectedAt = collectedAt
         this.categorySource = categorySource
         this.transactionDate = transactionDate
+        this.statementImportId = statementImportId
     }
 
     fun updateCategory(category: Category) { this.category = category; categorySource = CategorySource.MANUAL }
@@ -120,6 +125,7 @@ class Transaction protected constructor() : BaseEntity() {
         private var collectedAt: Instant? = null
         private var categorySource = CategorySource.MANUAL
         private var transactionDate: LocalDate? = null
+        private var statementImportId: Long? = null
         fun user(value: User?) = apply { user = value }
         fun pushNotification(value: PushNotification?) = apply { pushNotification = value }
         fun category(value: Category?) = apply { category = value }
@@ -134,10 +140,11 @@ class Transaction protected constructor() : BaseEntity() {
         fun collectedAt(value: Instant?) = apply { collectedAt = value }
         fun categorySource(value: CategorySource) = apply { categorySource = value }
         fun transactionDate(value: LocalDate?) = apply { transactionDate = value }
-        fun build() = Transaction(user!!, pushNotification, category!!, type!!, amount, description, source!!, rawNotificationText, idempotencyKey, parserVersion, sourceNotificationId, collectedAt, categorySource, transactionDate!!)
+        fun statementImportId(value: Long?) = apply { statementImportId = value }
+        fun build() = Transaction(user!!, pushNotification, category!!, type!!, amount, description, source!!, rawNotificationText, idempotencyKey, parserVersion, sourceNotificationId, collectedAt, categorySource, transactionDate!!, statementImportId)
     }
 
     enum class TransactionType { INCOME, EXPENSE }
-    enum class TransactionSource { NOTIFICATION, MANUAL }
-    enum class CategorySource { MANUAL, NOTIFICATION_PENDING, AI }
+    enum class TransactionSource { NOTIFICATION, MANUAL, IMPORT }
+    enum class CategorySource { MANUAL, NOTIFICATION_PENDING, AI, IMPORT }
 }

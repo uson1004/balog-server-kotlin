@@ -5,12 +5,11 @@ set -euo pipefail
 umask 077
 
 APP_DIR=/opt/naedon
-BACKUP_DIR="$APP_DIR/backups"
 NEW_JAR="$APP_DIR/app.jar.new"
 
 exec 9> /run/naedon-deploy.lock
 flock -n 9 || { echo "다른 배포가 진행 중"; exit 1; }
-trap 'rm -f "$NEW_JAR" "$BACKUP_DIR"/*.part' EXIT
+trap 'rm -f "$NEW_JAR"' EXIT
 
 head -c 300000000 > "$NEW_JAR"
 python3 - "$NEW_JAR" <<'PY' || { echo "실행할 수 있는 JAR가 아님"; exit 1; }
@@ -20,16 +19,7 @@ with zipfile.ZipFile(sys.argv[1]) as jar:
 PY
 
 # 백업이 실패하면 여기서 멈춰 돌고 있는 서버를 그대로 둔다.
-mkdir -p "$BACKUP_DIR"
-BACKUP_FILE="$BACKUP_DIR/balog-$(date +%Y%m%d-%H%M%S).sql.gz"
-mysqldump --single-transaction --no-tablespaces balog | gzip > "$BACKUP_FILE.part"
-if [[ "$(gzip -dc "$BACKUP_FILE.part" | tail -n 1)" != "-- Dump completed"* ]]; then
-  echo "DB 백업이 덜 끝남"
-  exit 1
-fi
-mv "$BACKUP_FILE.part" "$BACKUP_FILE"
-echo "DB 백업: $BACKUP_FILE ($(stat -c %s "$BACKUP_FILE") bytes)"
-find "$BACKUP_DIR" -maxdepth 1 -name 'balog-*.sql.gz' | sort -r | tail -n +11 | xargs -r rm -f
+/usr/local/sbin/naedon-backup balog 10
 
 # 재시작 횟수까지 0으로 돌려야 아래에서 새로 죽은 횟수만 센다.
 restart_app() {

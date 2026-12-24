@@ -20,4 +20,11 @@ interface TransactionRepository : JpaRepository<Transaction, UUID>, TransactionR
     fun updateNotificationCategoryIfPending(@Param("transactionId") transactionId: UUID, @Param("category") category: org.example.balogserver.domain.category.domain.Category, @Param("pendingSource") pendingSource: Transaction.CategorySource, @Param("classifiedSource") classifiedSource: Transaction.CategorySource): Int
     fun findAllByUser_IdAndTypeAndDescriptionAndAmountAndTransactionDateBetweenOrderByTransactionDateDesc(userId: UUID?, type: Transaction.TransactionType?, description: String?, amount: Long?, startDate: LocalDate?, endDate: LocalDate?): List<Transaction>
     fun findAllByUser_IdAndTypeAndDescriptionAndAmountOrderByTransactionDateDesc(userId: UUID?, type: Transaction.TransactionType?, description: String?, amount: Long?): List<Transaction>
+    fun findAllByUser_IdAndTransactionDateBetween(userId: UUID, startDate: LocalDate, endDate: LocalDate): List<Transaction>
+    fun findAllByUser_IdAndStatementImportId(userId: UUID, statementImportId: Long): List<Transaction>
+
+    /** 거래를 지우기 전에 정기결제에 걸린 연결부터 푼다. */
+    @Modifying
+    @Query("delete from RecurringPaymentTransaction r where r.transaction.id in :transactionIds")
+    fun unlinkRecurringPayments(@Param("transactionIds") transactionIds: Collection<UUID>): Int
 }

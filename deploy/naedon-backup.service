@@ -1,0 +1,9 @@
+[Unit]
+Description=내돈내룰 DB 백업
+After=mysql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/naedon-backup daily 30
+CPUWeight=20
+IOSchedulingClass=idle

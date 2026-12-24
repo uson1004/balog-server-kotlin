@@ -26,6 +26,11 @@ spring:
         format_sql: true
     show-sql: true
 
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
   flyway:
     baseline-on-migrate: true
     baseline-version: 0
@@ -87,3 +92,8 @@ mcp:
 
 app:
   public-url: ${APP_PUBLIC_URL:}
+
+# 카드사·은행 파일 가져오기 화면. 로그인이 없으므로 내 기기만 들어오는 주소로만 잇는다(README).
+statement-import:
+  port: ${STATEMENT_IMPORT_PORT:0}
+  hosts: ${STATEMENT_IMPORT_HOSTS:}

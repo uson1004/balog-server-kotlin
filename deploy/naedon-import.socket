@@ -1,0 +1,10 @@
+[Unit]
+Description=내돈내룰 가져오기 화면(내 기기용 주소)
+
+[Socket]
+ListenStream=@LISTEN@
+# Tailscale 주소가 늦게 붙어도 켜진다.
+FreeBind=yes
+
+[Install]
+WantedBy=sockets.target

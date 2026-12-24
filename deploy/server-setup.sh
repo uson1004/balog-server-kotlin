@@ -75,8 +75,23 @@ if [[ -n "${DEPLOY_PUBKEY:-}" ]]; then
   chmod 644 /var/lib/naedon-ci/.ssh/authorized_keys
 fi
 
-install -m 755 naedon-deploy /usr/local/sbin/naedon-deploy
-install -m 644 naedon.service /etc/systemd/system/naedon.service
+install -m 755 naedon-deploy naedon-backup /usr/local/sbin/
+install -m 644 naedon.service naedon-backup.service naedon-backup.timer /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable -q naedon
+systemctl enable -q --now naedon-backup.timer
+
+# 가져오기 화면은 로그인이 없다. 내 기기만 들어오는 Tailscale 주소로만 연다(예: IMPORT_LISTEN=100.x.y.z:8798).
+# IMPORT_HOSTS에는 브라우저 주소창에 칠 주소를 쉼표로 적는다. 바뀐 값은 다음 배포 때 적용된다.
+if [[ -n "${IMPORT_LISTEN:-}" ]]; then
+  [[ "$IMPORT_LISTEN" == 100.*:* ]] || { echo "IMPORT_LISTEN은 Tailscale 주소여야 함"; exit 1; }
+  sed -i '/^STATEMENT_IMPORT_/d' /etc/naedon/env
+  printf 'STATEMENT_IMPORT_PORT=8797\nSTATEMENT_IMPORT_HOSTS=%s\n' "$IMPORT_LISTEN${IMPORT_HOSTS:+,$IMPORT_HOSTS}" >> /etc/naedon/env
+  sed "s/@LISTEN@/$IMPORT_LISTEN/" naedon-import.socket > /etc/systemd/system/naedon-import.socket
+  install -m 644 naedon-import.service /etc/systemd/system/naedon-import.service
+  chmod 644 /etc/systemd/system/naedon-import.socket
+  systemctl daemon-reload
+  systemctl enable -q naedon-import.socket
+  systemctl restart naedon-import.socket
+fi
 echo "준비 끝. 다음: naedon-deploy < app.jar"

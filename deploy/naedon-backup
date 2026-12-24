@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# DB를 /opt/naedon/backups/<이름>-<시각>.sql.gz로 백업하고 같은 이름은 최근 것만 남긴다.
+# 쓰는 법(root): naedon-backup <이름> <남길 개수>
+set -euo pipefail
+umask 077
+
+[[ "${1:-}" =~ ^[a-z]+$ && "${2:-}" =~ ^[1-9][0-9]*$ ]] || { echo "쓰는 법: naedon-backup <이름> <남길 개수>"; exit 2; }
+BACKUP_DIR=/opt/naedon/backups
+mkdir -p "$BACKUP_DIR"
+BACKUP_FILE="$BACKUP_DIR/$1-$(date +%Y%m%d-%H%M%S).sql.gz"
+trap 'rm -f "$BACKUP_FILE.part"' EXIT
+
+mysqldump --single-transaction --no-tablespaces balog | gzip > "$BACKUP_FILE.part"
+if [[ "$(gzip -dc "$BACKUP_FILE.part" | tail -n 1)" != "-- Dump completed"* ]]; then
+  echo "DB 백업이 덜 끝남"
+  exit 1
+fi
+mv "$BACKUP_FILE.part" "$BACKUP_FILE"
+echo "DB 백업: $BACKUP_FILE ($(stat -c %s "$BACKUP_FILE") bytes)"
+find "$BACKUP_DIR" -maxdepth 1 -name "$1-*.sql.gz" | sort -r | tail -n +"$(($2 + 1))" | xargs -r rm -f

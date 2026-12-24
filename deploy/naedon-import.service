@@ -1,0 +1,13 @@
+[Unit]
+Description=내돈내룰 가져오기 화면 연결(127.0.0.1:8797로 넘김)
+Requires=naedon-import.socket
+After=naedon-import.socket
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --exit-idle-time=10min 127.0.0.1:8797
+DynamicUser=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+MemoryMax=50M

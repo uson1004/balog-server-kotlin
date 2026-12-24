@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>거래 가져오기 · 내돈내룰</title>
+<link rel="stylesheet" href="/import/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>거래 가져오기</h1>
+    <p>카드사나 은행에서 받은 엑셀·CSV 파일을 올리세요. 저장하기 전에 먼저 보여 드려요.</p>
+  </header>
+
+  <section aria-label="파일 올리기">
+    <label id="drop" class="drop">
+      <input id="file" type="file" accept=".xls,.xlsx,.csv,.txt,.tsv,.html,.htm">
+      <strong id="file-name">파일 고르기</strong>
+      <span id="file-hint">여기로 끌어다 놓아도 돼요. 10MB까지.</span>
+    </label>
+    <form id="password-form" class="stack" hidden>
+      <label for="password">파일 비밀번호</label>
+      <div class="row"><input id="password" type="password" autocomplete="off"><button type="submit">열기</button></div>
+      <p class="quiet">파일을 여는 데만 쓰고 저장하지 않아요. 보통 생년월일 6자리예요.</p>
+    </form>
+    <p id="message" class="message" role="status" hidden></p>
+  </section>
+
+  <section id="columns" hidden>
+    <h2>열 고르기</h2>
+    <p id="columns-help" class="quiet"></p>
+    <div id="column-fields" class="fields"></div>
+    <div class="scroll"><table id="sample"></table></div>
+    <button id="apply-columns" type="button">이 열로 읽기</button>
+  </section>
+
+  <section id="result" hidden>
+    <h2 id="summary"></h2>
+    <p id="summary-detail" class="quiet"></p>
+    <div id="groups"></div>
+    <button id="change-columns" type="button" class="plain">열이 잘못 읽혔어요</button>
+  </section>
+
+  <section id="history" hidden>
+    <h2>가져온 파일</h2>
+    <ul id="history-list" class="list"></ul>
+  </section>
+</main>
+<div id="save-bar" hidden><button id="save" type="button"></button></div>
+<script src="/import/app.js"></script>
+</body>
+</html>
