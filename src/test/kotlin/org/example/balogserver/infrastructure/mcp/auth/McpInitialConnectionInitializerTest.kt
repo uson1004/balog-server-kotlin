@@ -31,6 +31,20 @@ class McpInitialConnectionInitializerTest {
     }
 
     @Test
+    fun grantsRuleWritesOnlyWhenConfigured() {
+        val properties = properties("rotated-token-12345678901234567890").apply { allowRuleWrites = true }
+        val connection = AgentConnection.of(
+            "hermes-local", "hermes-agent", LINKED_USER_ID, true, McpTokenHasher.hash("old-token"), setOf(AgentScope.TRANSACTIONS_READ),
+        )
+        `when`(agentConnectionRepository.findById("hermes-local")).thenReturn(Optional.of(connection))
+        `when`(userRepository.existsById(LINKED_USER_ID)).thenReturn(true)
+
+        McpInitialConnectionInitializer(properties, agentConnectionRepository, userRepository).run(DefaultApplicationArguments())
+
+        assertThat(connection.scopes).contains(AgentScope.RULES_WRITE)
+    }
+
+    @Test
     fun rejectsAnInitialTokenThatIsTooShort() {
         val properties = properties("too-short")
 

@@ -19,8 +19,8 @@ class McpTransportIntegrationTest {
     private val httpClient = HttpClient.newHttpClient()
 
     @Test
-    fun streamableHttpEndpointDiscoversTheFourReadOnlyTools() {
-        val configuration = McpServerConfiguration(mock(McpFinancialTools::class.java), objectMapper)
+    fun streamableHttpEndpointDiscoversTheReadToolsAndMarksRuleChangesAsWrites() {
+        val configuration = McpServerConfiguration(mock(McpFinancialTools::class.java), mock(McpLedgerTools::class.java), objectMapper)
         val transport = configuration.mcpTransport()
         configuration.mcpServer(transport)
         val tomcat = Tomcat().apply {
@@ -46,7 +46,11 @@ class McpTransportIntegrationTest {
             assertThat(toolsResponse.statusCode()).isEqualTo(200)
             assertThat(tools.map { it.path("name").asText() }).containsExactlyInAnyOrder(
                 "get_recent_transactions", "get_monthly_expense_summary", "get_category_expenses", "get_monthly_income_expense_summary",
+                "search_transactions", "get_my_report", "list_rules", "preview_rule", "save_rule", "delete_rule", "set_month_start_day",
             )
+            assertThat(tools.filterNot { it.path("annotations").path("readOnlyHint").asBoolean() }.map { it.path("name").asText() })
+                .containsExactlyInAnyOrder("save_rule", "delete_rule", "set_month_start_day")
+            assertThat(responseBody(initializeResponse.body()).path("result").path("serverInfo").path("title").asText()).isEqualTo("내돈내룰")
             val monthlyExpenseSummary = StreamSupport.stream(tools.spliterator(), false)
                 .filter { it.path("name").asText() == "get_monthly_expense_summary" }
                 .findFirst()

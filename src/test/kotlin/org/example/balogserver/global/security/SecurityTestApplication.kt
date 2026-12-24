@@ -21,6 +21,10 @@ import org.example.balogserver.global.jwt.JwtAuthenticationFilter
 import org.example.balogserver.infrastructure.mcp.auth.*
 import org.example.balogserver.infrastructure.mcp.McpServerConfiguration
 import org.example.balogserver.infrastructure.mcp.McpFinancialTools
+import org.example.balogserver.infrastructure.mcp.McpLedgerTools
+import org.example.balogserver.domain.ledger.service.GetMyLedgerReportService
+import org.example.balogserver.domain.ledger.service.LedgerRuleService
+import org.example.balogserver.domain.ledger.service.SearchLedgerService
 import org.example.balogserver.domain.report.service.GetMonthlyAmountSummaryService
 import org.example.balogserver.domain.report.service.GetMonthlyCategoryExpenseListService
 import org.mockito.Mockito.mock
@@ -56,7 +60,7 @@ import org.springframework.web.bind.annotation.RestController
     McpAgentConnectionAuthenticationService::class, McpAgentPrincipalResolver::class,
     UserFacade::class, TransactionController::class, GetRecentTransactionListService::class,
     DeleteTransactionService::class, SecurityProbeController::class,
-    McpServerConfiguration::class, McpFinancialTools::class,
+    McpServerConfiguration::class, McpFinancialTools::class, McpLedgerTools::class,
     LocalAuthService::class, LocalAuthController::class,
 )
 class SecurityTestApplication {
@@ -73,6 +77,9 @@ class SecurityTestApplication {
     @Bean fun category(): UpdateTransactionCategoryService = mock(UpdateTransactionCategoryService::class.java)
     @Bean fun reportSummary(): GetMonthlyAmountSummaryService = mock(GetMonthlyAmountSummaryService::class.java)
     @Bean fun reportCategories(): GetMonthlyCategoryExpenseListService = mock(GetMonthlyCategoryExpenseListService::class.java)
+    @Bean fun searchLedger(): SearchLedgerService = mock(SearchLedgerService::class.java)
+    @Bean fun ledgerRules(): LedgerRuleService = mock(LedgerRuleService::class.java)
+    @Bean fun ledgerReport(): GetMyLedgerReportService = mock(GetMyLedgerReportService::class.java)
 
     companion object {
         val TEST_SECRET = Base64.getEncoder().encodeToString(Jwts.SIG.HS256.key().build().encoded)

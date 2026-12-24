@@ -19,6 +19,14 @@ class TransactionRepositoryImpl(private val jpaQueryFactory: JPAQueryFactory) : 
             .orderBy(transaction.transactionDate.desc(), transaction.createdAt.desc(), transaction.id.desc())
             .fetch()
 
+    /** 수입·지출을 함께 읽는다. 날짜가 null이면 그쪽은 제한하지 않는다. */
+    override fun findTransactionHistoriesInRange(userId: UUID, startDate: LocalDate?, endDate: LocalDate?): List<TransactionHistoryRow> =
+        jpaQueryFactory.select(Projections.constructor(TransactionHistoryRow::class.java, transaction.id, transaction.description, transaction.transactionDate, transaction.createdAt, transaction.amount, transaction.type, transaction.category))
+            .from(transaction)
+            .where(transaction.user.id.eq(userId), startDate?.let(transaction.transactionDate::goe), endDate?.let(transaction.transactionDate::loe))
+            .orderBy(transaction.transactionDate.desc(), transaction.createdAt.desc(), transaction.id.desc())
+            .fetch()
+
     override fun findRecentTransactionHistories(userId: UUID?, limit: Int): List<TransactionHistoryRow> =
         jpaQueryFactory.select(Projections.constructor(TransactionHistoryRow::class.java, transaction.id, transaction.description, transaction.transactionDate, transaction.createdAt, transaction.amount, transaction.type, transaction.category))
             .from(transaction)

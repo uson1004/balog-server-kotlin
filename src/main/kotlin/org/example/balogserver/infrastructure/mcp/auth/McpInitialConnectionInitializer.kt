@@ -24,7 +24,9 @@ class McpInitialConnectionInitializer(
             "MCP_CONNECTION_ID and MCP_CONSUMER_ID are required when MCP_INITIAL_TOKEN is configured"
         }
         val linkedUserId = parseLinkedUserId()
-        check(userRepository.existsById(linkedUserId)) { "MCP_LINKED_USER_ID must identify an existing Balog user" }
+        check(userRepository.existsById(linkedUserId)) { "MCP_LINKED_USER_ID must identify an existing user" }
+        val scopes = EnumSet.of(AgentScope.TRANSACTIONS_READ, AgentScope.REPORTS_READ)
+        if (properties.allowRuleWrites) scopes.add(AgentScope.RULES_WRITE)
         val connection = agentConnectionRepository.findById(connectionId!!).orElseGet {
             AgentConnection.of(
                 connectionId,
@@ -32,10 +34,10 @@ class McpInitialConnectionInitializer(
                 linkedUserId,
                 properties.enabled,
                 McpTokenHasher.hash(token),
-                EnumSet.of(AgentScope.TRANSACTIONS_READ, AgentScope.REPORTS_READ),
+                scopes,
             )
         }
-        connection.syncInitialConnection(consumerId!!, linkedUserId, properties.enabled, McpTokenHasher.hash(token))
+        connection.syncInitialConnection(consumerId!!, linkedUserId, properties.enabled, McpTokenHasher.hash(token), scopes)
         agentConnectionRepository.save(connection)
     }
 

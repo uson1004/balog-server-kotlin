@@ -8,7 +8,6 @@ import org.example.balogserver.domain.transaction.presentation.dto.TransactionHi
 import org.example.balogserver.domain.transaction.service.GetRecentTransactionListService
 import org.example.balogserver.infrastructure.mcp.auth.AgentScope
 import org.example.balogserver.infrastructure.mcp.auth.McpAgentPrincipalResolver
-import org.example.balogserver.infrastructure.mcp.auth.McpScopeDeniedException
 import org.springframework.stereotype.Service
 import java.util.LinkedHashMap
 
@@ -19,23 +18,23 @@ class McpFinancialTools(
     private val getMonthlyAmountSummaryService: GetMonthlyAmountSummaryService,
     private val getMonthlyCategoryExpenseListService: GetMonthlyCategoryExpenseListService,
 ) {
-    fun getRecentTransactions(arguments: Map<String, Any>): Map<String, Any> = execute {
-        val limit = requiredInt(arguments, "limit", 1, 50)
+    fun getRecentTransactions(arguments: Map<String, Any?>): Map<String, Any?> = executeTool {
+        val limit = McpArguments(arguments).int("limit", 1..50).orMissing("limit")
         val principal = principalResolver.requireScope(AgentScope.TRANSACTIONS_READ)
         mapOf("transactions" to getRecentTransactionListService.execute(principal.linkedUserId, limit).transactions.map(::transaction))
     }
 
-    fun getMonthlyExpenseSummary(arguments: Map<String, Any>): Map<String, Any> = execute {
-        val year = requiredInt(arguments, "year", 2000, 2100)
-        val month = requiredInt(arguments, "month", 1, 12)
+    fun getMonthlyExpenseSummary(arguments: Map<String, Any?>): Map<String, Any?> = executeTool {
+        val year = McpArguments(arguments).int("year", 2000..2100).orMissing("year")
+        val month = McpArguments(arguments).int("month", 1..12).orMissing("month")
         val principal = principalResolver.requireScope(AgentScope.REPORTS_READ)
         val summary = getMonthlyAmountSummaryService.execute(principal.linkedUserId, year, month)
         mapOf("yearMonth" to summary.yearMonth, "expense" to amountComparison(summary.expense))
     }
 
-    fun getCategoryExpenses(arguments: Map<String, Any>): Map<String, Any> = execute {
-        val year = requiredInt(arguments, "year", 2000, 2100)
-        val month = requiredInt(arguments, "month", 1, 12)
+    fun getCategoryExpenses(arguments: Map<String, Any?>): Map<String, Any?> = executeTool {
+        val year = McpArguments(arguments).int("year", 2000..2100).orMissing("year")
+        val month = McpArguments(arguments).int("month", 1..12).orMissing("month")
         val principal = principalResolver.requireScope(AgentScope.REPORTS_READ)
         val response = getMonthlyCategoryExpenseListService.execute(principal.linkedUserId, year, month)
         mapOf(
@@ -53,9 +52,9 @@ class McpFinancialTools(
         )
     }
 
-    fun getMonthlyIncomeExpenseSummary(arguments: Map<String, Any>): Map<String, Any> = execute {
-        val year = requiredInt(arguments, "year", 2000, 2100)
-        val month = requiredInt(arguments, "month", 1, 12)
+    fun getMonthlyIncomeExpenseSummary(arguments: Map<String, Any?>): Map<String, Any?> = executeTool {
+        val year = McpArguments(arguments).int("year", 2000..2100).orMissing("year")
+        val month = McpArguments(arguments).int("month", 1..12).orMissing("month")
         val principal = principalResolver.requireScope(AgentScope.REPORTS_READ)
         val summary = getMonthlyAmountSummaryService.execute(principal.linkedUserId, year, month)
         mapOf(
@@ -82,23 +81,4 @@ class McpFinancialTools(
         put("hasPreviousMonthData", comparison.hasPreviousMonthData)
         put("differenceRate", comparison.differenceRate)
     } as Map<String, Any>
-
-    private fun execute(query: () -> Map<String, Any>): Map<String, Any> = try {
-        query()
-    } catch (exception: McpInvalidArgumentException) {
-        mapOf("error" to checkNotNull(exception.message))
-    } catch (_: McpScopeDeniedException) {
-        mapOf("error" to "missing required MCP scope")
-    }
-
-    private fun requiredInt(arguments: Map<String, Any>, name: String, minimum: Int, maximum: Int): Int {
-        val value = arguments[name] as? Number
-            ?: throw McpInvalidArgumentException("$name must be between $minimum and $maximum")
-        if (value.toDouble() != Math.rint(value.toDouble()) || value.toLong() !in minimum.toLong()..maximum.toLong()) {
-            throw McpInvalidArgumentException("$name must be between $minimum and $maximum")
-        }
-        return value.toInt()
-    }
-
-    private class McpInvalidArgumentException(message: String) : RuntimeException(message)
 }

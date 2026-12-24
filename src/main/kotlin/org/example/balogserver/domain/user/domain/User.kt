@@ -35,7 +35,7 @@ class User protected constructor() : BaseEntity() {
     }
 
     companion object {
-        fun singleUser(id: UUID) = User("Balog 사용자", null, null).also { it.id = id }
+        fun singleUser(id: UUID) = User("내돈내룰 사용자", null, null).also { it.id = id }
         @JvmStatic fun builder() = UserBuilder()
     }
 

@@ -48,12 +48,12 @@ class AgentConnection protected constructor() {
         this.scopes = if (scopes.isEmpty()) EnumSet.noneOf(AgentScope::class.java) else EnumSet.copyOf(scopes)
     }
 
-    fun syncInitialConnection(consumerId: String, linkedUserId: UUID?, enabled: Boolean, tokenHash: String) {
+    fun syncInitialConnection(consumerId: String, linkedUserId: UUID?, enabled: Boolean, tokenHash: String, scopes: Set<AgentScope>) {
         this.consumerId = consumerId
         this.linkedUserId = linkedUserId
         this.enabled = enabled
         this.tokenHash = tokenHash
-        scopes = EnumSet.of(AgentScope.TRANSACTIONS_READ, AgentScope.REPORTS_READ)
+        this.scopes = EnumSet.copyOf(scopes)
     }
 
     companion object {

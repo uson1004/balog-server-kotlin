@@ -83,6 +83,7 @@ mcp:
     linked-user-id: ${MCP_LINKED_USER_ID:}
     enabled: ${MCP_ENABLED:true}
     token: ${MCP_INITIAL_TOKEN:}
+    allow-rule-writes: ${MCP_ALLOW_RULE_WRITES:false}
 
 app:
   public-url: ${APP_PUBLIC_URL:}

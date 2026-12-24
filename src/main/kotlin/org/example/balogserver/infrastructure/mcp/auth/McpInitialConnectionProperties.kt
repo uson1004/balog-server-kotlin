@@ -9,4 +9,7 @@ class McpInitialConnectionProperties {
     var linkedUserId: String? = null
     var enabled = true
     var token: String? = null
+
+    /** 켜야만 이 연결이 내 규칙과 월 시작일을 바꿀 수 있다. */
+    var allowRuleWrites = false
 }

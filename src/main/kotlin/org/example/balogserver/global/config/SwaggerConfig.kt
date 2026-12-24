@@ -13,5 +13,5 @@ import org.springframework.context.annotation.Configuration
 @Configuration
 class SwaggerConfig {
     @Bean fun openAPI(@Value("\${app.public-url:}") publicUrl: String): OpenAPI { val jwt = "JWT"; return OpenAPI().info(apiInfo()).addSecurityItem(SecurityRequirement().addList(jwt)).components(Components().addSecuritySchemes(jwt, SecurityScheme().name(jwt).type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT"))).apply { if (publicUrl.isNotBlank()) servers(listOf(Server().url(publicUrl))) } }
-    private fun apiInfo() = Info().title("Balog Server API").description("Balog 서비스의 API 명세서입니다.").version("1.0.0")
+    private fun apiInfo() = Info().title("내돈내룰 API").description("내돈내룰 서비스의 API 명세서입니다.").version("1.0.0")
 }
