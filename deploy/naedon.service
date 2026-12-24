@@ -1,0 +1,25 @@
+[Unit]
+Description=내돈내룰 API (Caddy 뒤 127.0.0.1:8796)
+After=network-online.target mysql.service redis-server.service
+Wants=network-online.target mysql.service redis-server.service
+
+[Service]
+User=naedon
+Group=naedon
+WorkingDirectory=/opt/naedon
+EnvironmentFile=/etc/naedon/env
+ExecStart=/usr/bin/java -Duser.timezone=Asia/Seoul -Xms128m -Xmx384m -XX:MaxMetaspaceSize=224m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError -jar /opt/naedon/app.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+# 같은 기계의 마크 서버가 먼저다: CPU는 양보하고, 메모리가 모자라면 이쪽이 먼저 꺼진다.
+CPUWeight=20
+MemoryMax=800M
+OOMScoreAdjust=700
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

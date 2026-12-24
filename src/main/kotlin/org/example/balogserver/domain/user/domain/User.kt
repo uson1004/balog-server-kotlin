@@ -2,8 +2,6 @@ package org.example.balogserver.domain.user.domain
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import org.example.balogserver.global.common.BaseEntity
@@ -14,8 +12,8 @@ import java.util.UUID
 @Entity
 @Table(name = "users")
 class User protected constructor() : BaseEntity() {
+    // 정해 둔 사용자 ID(single-user.id)를 그대로 저장해야 해서 ID를 JPA가 만들게 하지 않는다.
     @field:Id
-    @field:GeneratedValue(strategy = GenerationType.UUID)
     @field:Column(columnDefinition = "BINARY(16)")
     @field:JdbcTypeCode(SqlTypes.BINARY)
     final var id: UUID? = null
@@ -29,6 +27,7 @@ class User protected constructor() : BaseEntity() {
         private set
 
     constructor(nickname: String?, profileImageUrl: String?, email: String?) : this() {
+        this.id = UUID.randomUUID()
         this.nickname = nickname
         this.profileImageUrl = profileImageUrl
         this.email = email

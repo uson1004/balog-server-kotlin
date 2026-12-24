@@ -1,14 +1,19 @@
-name: Oracle Linux CI/CD
+name: 내돈내룰 CI/CD
 
 on:
   push:
     branches: [ "main" ]
 
+concurrency:
+  group: deploy
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     env:
-      APP_ENV: ${{ secrets.APP_ENV }}
+      # 배포 키가 없으면 빌드만 하고 배포는 건너뛴다. 서버 설정값은 서버의 /etc/naedon/env에만 있다.
+      NAEDON_DEPLOY_KEY: ${{ secrets.NAEDON_DEPLOY_KEY }}
+      DEPLOY_HOST: ${{ secrets.NAEDON_DEPLOY_HOST }}
 
     steps:
       - name: Checkout source
@@ -20,33 +25,19 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Grant gradlew permission
-        run: chmod +x gradlew
-
       - name: Build with Gradle
-        run: ./gradlew clean bootJar -x test
+        run: |
+          chmod +x gradlew
+          ./gradlew clean bootJar -x test
 
-      - name: Copy JAR to OCI instance
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.OCI_HOST }}
-          username: opc
-          key: ${{ secrets.OCI_SSH_KEY }}
-          source: "build/libs/*SNAPSHOT.jar,deploy.sh"
-          target: "/home/opc/app/"
-          strip_components: 0
-
-      - name: Deploy on Oracle Linux
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.OCI_HOST }}
-          username: opc
-          key: ${{ secrets.OCI_SSH_KEY }}
-          envs: APP_ENV
-          command_timeout: 20m
-          script: |
-            set -e
-            printf '%s' "$APP_ENV" > /home/opc/app/.env
-            chmod 600 /home/opc/app/.env
-            chmod +x /home/opc/app/deploy.sh
-            /home/opc/app/deploy.sh
+      - name: Deploy
+        run: |
+          if [ -z "$NAEDON_DEPLOY_KEY" ] || [ -z "$DEPLOY_HOST" ]; then
+            echo "::warning::NAEDON_DEPLOY_KEY·NAEDON_DEPLOY_HOST가 없어 배포를 건너뜀"
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$NAEDON_DEPLOY_KEY" > ~/.ssh/naedon)
+          echo "$DEPLOY_HOST ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPkNLsDO23GmL6g//KiezH+fOPTwQ2GZcLFT3oOeGgK2" > ~/.ssh/known_hosts
+          # 서버에서 이 키는 naedon-deploy(백업 → 교체 → 확인)만 실행할 수 있다.
+          ssh -i ~/.ssh/naedon -o IdentitiesOnly=yes naedon-ci@"$DEPLOY_HOST" < "$(ls build/libs/*SNAPSHOT.jar)"

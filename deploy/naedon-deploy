@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# 표준 입력으로 받은 새 JAR로 내돈내룰을 바꾼다: DB 백업 → 교체 → 확인, 실패하면 앞 JAR로 되돌린다.
+# 쓰는 법(root): naedon-deploy < app.jar
+set -euo pipefail
+umask 077
+
+APP_DIR=/opt/naedon
+BACKUP_DIR="$APP_DIR/backups"
+NEW_JAR="$APP_DIR/app.jar.new"
+
+exec 9> /run/naedon-deploy.lock
+flock -n 9 || { echo "다른 배포가 진행 중"; exit 1; }
+trap 'rm -f "$NEW_JAR" "$BACKUP_DIR"/*.part' EXIT
+
+head -c 300000000 > "$NEW_JAR"
+python3 - "$NEW_JAR" <<'PY' || { echo "실행할 수 있는 JAR가 아님"; exit 1; }
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as jar:
+    sys.exit(0 if "BOOT-INF/classes/application.yaml" in jar.namelist() and jar.testzip() is None else 1)
+PY
+
+# 백업이 실패하면 여기서 멈춰 돌고 있는 서버를 그대로 둔다.
+mkdir -p "$BACKUP_DIR"
+BACKUP_FILE="$BACKUP_DIR/balog-$(date +%Y%m%d-%H%M%S).sql.gz"
+mysqldump --single-transaction --no-tablespaces balog | gzip > "$BACKUP_FILE.part"
+if [[ "$(gzip -dc "$BACKUP_FILE.part" | tail -n 1)" != "-- Dump completed"* ]]; then
+  echo "DB 백업이 덜 끝남"
+  exit 1
+fi
+mv "$BACKUP_FILE.part" "$BACKUP_FILE"
+echo "DB 백업: $BACKUP_FILE ($(stat -c %s "$BACKUP_FILE") bytes)"
+find "$BACKUP_DIR" -maxdepth 1 -name 'balog-*.sql.gz' | sort -r | tail -n +11 | xargs -r rm -f
+
+# 재시작 횟수까지 0으로 돌려야 아래에서 새로 죽은 횟수만 센다.
+restart_app() {
+  systemctl stop naedon
+  systemctl reset-failed naedon 2>/dev/null || true
+  systemctl start naedon
+}
+
+# 토큰 없이 부르면 401이 정상이다. DB까지 붙어야 서버가 뜬다.
+healthy() {
+  for _ in {1..60}; do
+    [[ "$(curl -s -o /dev/null -m 3 -w '%{http_code}' http://127.0.0.1:8796/categories)" == 401 ]] && return 0
+    # 켜지다 두 번 죽었으면 더 기다리지 않는다.
+    (( $(systemctl show naedon -P NRestarts) >= 2 )) && return 1
+    sleep 2
+  done
+  return 1
+}
+
+chown root:naedon "$NEW_JAR"
+chmod 640 "$NEW_JAR"
+[[ -f "$APP_DIR/app.jar" ]] && cp -p "$APP_DIR/app.jar" "$APP_DIR/app.jar.prev"
+mv "$NEW_JAR" "$APP_DIR/app.jar"
+restart_app
+if healthy; then
+  echo "배포 끝"
+  exit 0
+fi
+
+journalctl -u naedon -n 40 --no-pager -o cat | cut -c1-300
+if [[ -f "$APP_DIR/app.jar.prev" ]]; then
+  cp -p "$APP_DIR/app.jar.prev" "$APP_DIR/app.jar"
+  restart_app
+  healthy && echo "새 버전이 안 떠서 앞 버전으로 되돌림" || echo "앞 버전도 안 뜸"
+fi
+exit 1
