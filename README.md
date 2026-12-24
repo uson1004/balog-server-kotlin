@@ -9,3 +9,4 @@
 - AI(MCP) 연결과 내 규칙: [`docs/my-rules.md`](docs/my-rules.md)
 
 `main`에 push하면 시험 없이 바로 운영 서버에 배포됩니다(`.github/workflows/deploy.yml`).
+배포할 때마다 서버를 바꾸기 전에 DB를 `/home/opc/app/backups/`에 백업하고 최근 10개만 남깁니다. 백업이 실패하면 배포를 멈춥니다.
